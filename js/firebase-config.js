@@ -1,8 +1,8 @@
 export const firebaseConfig = {
-  apiKey: "ВСТАВЬ_СЮДА_API_KEY",
-  authDomain: "ВСТАВЬ_СЮДА_AUTH_DOMAIN",
-  databaseURL: "ВСТАВЬ_СЮДА_DATABASE_URL",
-  projectId: "ВСТАВЬ_СЮДА_PROJECT_ID"
+  apiKey: "AIzaSyCYb_5kWjfhznkRg9-x3Aat3mjBnhO1QGoY",
+  authDomain: "dota-esports-135fd.firebaseapp.com",
+  databaseURL: "https://dota-esports-135fd-default-rtdb.firebaseio.com",
+  projectId: "dota-esports-135fd"
 };
 
 export const FIREBASE_NODE = "players";
