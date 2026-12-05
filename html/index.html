@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dota 2 Esports — Лабораторные работы</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <div class="nav-links">
+        <a href="./index.html" class="active">Главная</a>
+        <a href="./auth.html">Авторизация</a>
+        <a href="./supabase.html">Supabase</a>
+        <a href="./supabase-realtime.html">Supabase RT</a>
+        <a href="./firebase.html">Firebase</a>
+        <a href="./firebase-realtime.html">Firebase RT</a>
+      </div>
+      <div id="navUser" class="nav-user">Загрузка...</div>
+    </nav>
+
+    <div class="card">
+      <h1>Dota 2 Esports</h1>
+      <p class="subtitle">Учебный проект: Supabase, Firebase Realtime Database и авторизация с ролями.</p>
+
+      <div class="grid-links">
+        <a class="link-card" href="./auth.html">
+          <strong>Авторизация</strong>
+          <span>Вход через Google и GitHub, профиль и система ролей</span>
+        </a>
+        <a class="link-card" href="./supabase.html">
+          <strong>Supabase (Select / Insert)</strong>
+          <span>Список игроков, добавление, сортировка и удаление</span>
+        </a>
+        <a class="link-card" href="./supabase-realtime.html">
+          <strong>Supabase Realtime</strong>
+          <span>Автоматическое обновление таблицы в реальном времени</span>
+        </a>
+        <a class="link-card" href="./firebase.html">
+          <strong>Firebase (Select / Insert)</strong>
+          <span>Realtime Database: чтение, запись, сортировка и удаление</span>
+        </a>
+        <a class="link-card" href="./firebase-realtime.html">
+          <strong>Firebase Realtime</strong>
+          <span>Мгновенное отслеживание изменений в базе</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/auth-core.js"></script>
+</body>
+</html>
