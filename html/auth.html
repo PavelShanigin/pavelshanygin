@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Авторизация — Dota 2 Esports</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <div class="nav-links">
+        <a href="./index.html">Главная</a>
+        <a href="./auth.html" class="active">Авторизация</a>
+        <a href="./supabase.html">Supabase</a>
+        <a href="./supabase-realtime.html">Supabase RT</a>
+        <a href="./firebase.html">Firebase</a>
+        <a href="./firebase-realtime.html">Firebase RT</a>
+      </div>
+      <div id="navUser" class="nav-user">Загрузка...</div>
+    </nav>
+
+    <div class="card">
+      <h1>Вход на сайт</h1>
+      <p class="subtitle">Авторизация через Firebase Auth. Первый вошедший пользователь получает роль Администратора.</p>
+
+      <div id="loginSection">
+        <div class="btn-group">
+          <button id="googleBtn" class="btn">Войти через Google</button>
+          <button id="githubBtn" class="btn btn-secondary">Войти через GitHub</button>
+        </div>
+      </div>
+
+      <div id="profileSection" style="display: none;">
+        <div class="profile-header">
+          <img id="userAvatar" class="avatar" src="" alt="Аватар" style="display: none;">
+          <div>
+            <strong id="userNameTitle" style="font-size: 17px; display: block;"></strong>
+            <span id="roleBadge" class="badge"></span>
+            <span id="firstLoginBadge" class="badge badge-success" style="display: none; margin-left: 6px;"></span>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <div class="profile-label">Имя:</div>
+          <div id="userName"></div>
+
+          <div class="profile-label">Почта:</div>
+          <div id="userEmail"></div>
+
+          <div class="profile-label">Роль:</div>
+          <div id="userRole"></div>
+
+          <div class="profile-label">UID:</div>
+          <div id="userUid" style="word-break: break-all;"></div>
+
+          <div class="profile-label">Создан:</div>
+          <div id="userCreated"></div>
+
+          <div class="profile-label">Последний вход:</div>
+          <div id="userLastLogin"></div>
+        </div>
+
+        <button id="logoutBtn" class="btn btn-secondary">Выйти</button>
+      </div>
+
+      <div id="notice" class="notice"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/auth.js"></script>
+</body>
+</html>
