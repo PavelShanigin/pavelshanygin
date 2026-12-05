@@ -1,6 +1,6 @@
 :root {
   --bg: #151110;
-  --bg-glow: radial-gradient(circle at 38% 0%, rgba(196, 78, 69, 0.15), transparent 58%);
+  --bg-glow: radial-gradient(circle at 38% 12%, rgba(196, 78, 69, 0.15), transparent 58%);
   --surface: #1e1716;
   --surface-2: #271e1d;
   --surface-hover: #302524;
@@ -42,23 +42,27 @@ a {
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  padding: 56px 16px 40px;
 }
 
-/* Хаб левее центра + широкая выезжающая рабочая панель */
+/* Основная панель ниже + выезжающая/скрывающася панель */
 .hub-wrap {
-  min-height: calc(100vh - 60px);
+  min-height: calc(100vh - 96px);
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
-  padding: 12px 0 12px 4%;
+  padding: 28px 0 16px 4%;
 }
 
 .hub-stage {
   display: flex;
   align-items: flex-start;
-  gap: 18px;
+  gap: 0;
   width: 100%;
+}
+
+.hub-stage.has-drawer {
+  gap: 18px;
 }
 
 .hub-card {
@@ -146,19 +150,20 @@ a {
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
 }
 
 .hub-item:hover {
   background: var(--surface-hover);
   border-color: var(--border-strong);
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
 .hub-item.is-open {
   background: var(--accent-soft);
-  border-color: rgba(207, 92, 82, 0.52);
+  border-color: rgba(207, 92, 82, 0.55);
   color: var(--accent-hover);
+  transform: translateX(4px);
 }
 
 .hub-item-left {
@@ -219,8 +224,9 @@ a {
   color: var(--muted);
 }
 
-/* Выползающая рабочая панель справа */
+/* Плавное выездное и обратное скрытие боковой панели */
 .slide-drawer {
+  display: none;
   flex: 1;
   min-width: 0;
   background: var(--surface);
@@ -229,24 +235,35 @@ a {
   padding: 20px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   opacity: 0;
-  transform: translateX(-22px) scale(0.985);
-  pointer-events: none;
-  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(-34px) scale(0.97);
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.slide-drawer.is-mounted {
+  display: block;
 }
 
 .slide-drawer.is-open {
   opacity: 1;
   transform: translateX(0) scale(1);
-  pointer-events: auto;
+}
+
+.slide-drawer.is-closing {
+  opacity: 0;
+  transform: translateX(-34px) scale(0.97);
+  pointer-events: none;
 }
 
 .drawer-body {
-  transition: opacity 0.15s ease, transform 0.16s ease;
+  transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .drawer-body.is-swapping {
   opacity: 0;
-  transform: translateX(-10px);
+  transform: translateX(14px);
 }
 
 .drawer-top {
@@ -292,6 +309,7 @@ a {
   font-size: 15px;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .drawer-close:hover {
@@ -317,9 +335,13 @@ a {
 }
 
 @media (max-width: 960px) {
+  .container {
+    padding-top: 32px;
+  }
+
   .hub-wrap {
     justify-content: center;
-    padding-left: 0;
+    padding: 16px 0;
   }
 
   .hub-stage {
@@ -328,17 +350,26 @@ a {
     max-width: 520px;
   }
 
+  .hub-stage.has-drawer {
+    gap: 14px;
+  }
+
   .hub-card {
     max-width: 100%;
   }
 
   .slide-drawer {
     width: 100%;
-    transform: translateY(-12px);
+    transform: translateY(-18px) scale(0.98);
   }
 
   .slide-drawer.is-open {
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+
+  .slide-drawer.is-closing {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.98);
   }
 }
 
