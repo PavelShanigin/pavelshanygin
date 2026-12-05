@@ -4,6 +4,7 @@ import { subscribeAuth } from "./auth-core.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+
 const RANKS = [
   "Рекрут 1", "Рекрут 2", "Рекрут 3", "Рекрут 4", "Рекрут 5",
   "Страж 1", "Страж 2", "Страж 3", "Страж 4", "Страж 5",
