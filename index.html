@@ -3,52 +3,121 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dota 2 Esports — Лабораторные работы</title>
+  <title>Dota 2 Esports — Лабораторная работа</title>
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
   <div class="container">
-    <nav class="nav">
-      <div class="nav-links">
-        <a href="./index.html" class="active">Главная</a>
-        <a href="./auth.html">Авторизация</a>
-        <a href="./supabase.html">Supabase</a>
-        <a href="./supabase-realtime.html">Supabase RT</a>
-        <a href="./firebase.html">Firebase</a>
-        <a href="./firebase-realtime.html">Firebase RT</a>
-      </div>
-      <div id="navUser" class="nav-user">Загрузка...</div>
-    </nav>
+    <div class="hub-wrap">
+      <main class="hub-card">
+        <div class="hub-header">
+          <div class="hub-badge-avatar">D2</div>
+          <h1 class="hub-title">Dota 2 Roster &amp; MMR</h1>
+          <div class="hub-role-sub">Web · Supabase · Firebase · RBAC</div>
+          <p class="hub-desc">
+            Учёт игроков, команд, рангов от Рекрута 1 до Титана и MMR с авторизацией и ролями <code>admin</code> / <code>viewer</code>.
+          </p>
+        </div>
 
-    <div class="card">
-      <h1>Dota 2 Esports</h1>
-      <p class="subtitle">Учебный проект: Supabase, Firebase Realtime Database и авторизация с ролями.</p>
+        <div class="hub-links">
+          <a href="./auth.html" class="hub-item">
+            <span class="hub-item-left">
+              <span>🔐</span>
+              <span>Авторизация (Google / GitHub)</span>
+            </span>
+            <span class="hub-item-tag" id="hubRoleTag">Роли</span>
+          </a>
+        </div>
 
-      <div class="grid-links">
-        <a class="link-card" href="./auth.html">
-          <strong>Авторизация</strong>
-          <span>Вход через Google и GitHub, профиль и система ролей</span>
+        <div class="hub-section-label">Разделы баз данных</div>
+
+        <div class="hub-links">
+          <a href="./supabase.html" class="hub-item">
+            <span class="hub-item-left">
+              <span>🗄️</span>
+              <span>Supabase: Select и Insert</span>
+            </span>
+            <span class="hub-item-tag">SQL</span>
+          </a>
+
+          <a href="./supabase-realtime.html" class="hub-item">
+            <span class="hub-item-left">
+              <span>⚡</span>
+              <span>Supabase Realtime</span>
+            </span>
+            <span class="hub-item-tag">Live</span>
+          </a>
+
+          <a href="./firebase.html" class="hub-item">
+            <span class="hub-item-left">
+              <span>🔥</span>
+              <span>Firebase: Select и Insert</span>
+            </span>
+            <span class="hub-item-tag">RTDB</span>
+          </a>
+
+          <a href="./firebase-realtime.html" class="hub-item">
+            <span class="hub-item-left">
+              <span>📡</span>
+              <span>Firebase Realtime</span>
+            </span>
+            <span class="hub-item-tag">Live</span>
+          </a>
+        </div>
+
+        <a href="https://github.com/PavelShanigin/pavelshanygin" target="_blank" rel="noopener noreferrer" class="hub-cta">
+          <span>★</span>
+          <span>Открыть репозиторий на GitHub</span>
         </a>
-        <a class="link-card" href="./supabase.html">
-          <strong>Supabase (Select / Insert)</strong>
-          <span>Список игроков, добавление, сортировка и удаление</span>
-        </a>
-        <a class="link-card" href="./supabase-realtime.html">
-          <strong>Supabase Realtime</strong>
-          <span>Автоматическое обновление таблицы в реальном времени</span>
-        </a>
-        <a class="link-card" href="./firebase.html">
-          <strong>Firebase (Select / Insert)</strong>
-          <span>Realtime Database: чтение, запись, сортировка и удаление</span>
-        </a>
-        <a class="link-card" href="./firebase-realtime.html">
-          <strong>Firebase Realtime</strong>
-          <span>Мгновенное отслеживание изменений в базе</span>
-        </a>
-      </div>
+
+        <div class="hub-stats">
+          <div>
+            <div class="hub-stat-val" id="statSupaCount">0</div>
+            <div class="hub-stat-lbl">Supabase</div>
+          </div>
+          <div>
+            <div class="hub-stat-val" id="statFireCount">0</div>
+            <div class="hub-stat-lbl">Firebase</div>
+          </div>
+          <div>
+            <div class="hub-stat-val">31</div>
+            <div class="hub-stat-lbl">Рангов</div>
+          </div>
+        </div>
+      </main>
     </div>
   </div>
 
-  <script type="module" src="./js/auth-core.js"></script>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_TABLE } from "./js/supabase-config.js";
+    import { FIREBASE_NODE } from "./js/firebase-config.js";
+    import { db, subscribeAuth } from "./js/auth-core.js";
+
+    const roleTag = document.getElementById("hubRoleTag");
+    const supaStat = document.getElementById("statSupaCount");
+    const fireStat = document.getElementById("statFireCount");
+
+    subscribeAuth(({ user, role }) => {
+      if (!roleTag) return;
+      roleTag.textContent = user ? (role === "admin" ? "admin" : "viewer") : "Гость";
+    });
+
+    try {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data } = await supabase.from(SUPABASE_TABLE).select("id");
+      if (Array.isArray(data) && supaStat) {
+        supaStat.textContent = String(data.length);
+      }
+    } catch (_) {}
+
+    try {
+      const snap = await get(ref(db, FIREBASE_NODE));
+      if (snap.exists() && fireStat) {
+        fireStat.textContent = String(Object.keys(snap.val()).length);
+      }
+    } catch (_) {}
+  </script>
 </body>
 </html>
