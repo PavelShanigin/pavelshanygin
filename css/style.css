@@ -1,7 +1,7 @@
 :root {
   --bg: #14100f;
   --bg-glow:
-    radial-gradient(circle at 28% 25%, rgba(207, 92, 82, 0.17), transparent 58%),
+    radial-gradient(circle at 50% 35%, rgba(207, 92, 82, 0.16), transparent 60%),
     linear-gradient(rgba(245, 238, 237, 0.022) 1px, transparent 1px),
     linear-gradient(90deg, rgba(245, 238, 237, 0.022) 1px, transparent 1px);
   --bg-size: 100% 100%, 28px 28px, 28px 28px;
@@ -60,29 +60,33 @@ code {
 
 .container {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 58px 18px 40px;
+  padding: 56px 18px 40px;
 }
 
-/* Основная панель — крупнее, ниже и по центру слева */
+/* По умолчанию основная панель по центру */
 .hub-wrap {
-  min-height: calc(100vh - 98px);
+  min-height: calc(100vh - 96px);
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  padding: 32px 0 20px 4%;
+  justify-content: center;
+  padding: 28px 0 20px;
 }
 
 .hub-stage {
+  position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0;
   width: 100%;
+  transition: gap 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hub-stage.has-drawer {
   align-items: flex-start;
+  justify-content: flex-start;
   gap: 20px;
 }
 
@@ -96,6 +100,13 @@ code {
   border-radius: 20px;
   padding: 26px 24px 22px;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52);
+  transform: translateX(0);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.hub-stage.has-drawer .hub-card {
+  transform: translateX(0);
 }
 
 .hub-topbar {
@@ -282,7 +293,7 @@ code {
   color: var(--muted);
 }
 
-/* Выезжающая и плавно скрывающаяся боковая панель */
+/* Выезжающая и плавно уезжающая боковая панель */
 .slide-drawer {
   display: none;
   flex: 1;
@@ -293,10 +304,10 @@ code {
   padding: 22px;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52);
   opacity: 0;
-  transform: translateX(-36px) scale(0.97);
+  transform: translateX(-28px) scale(0.98);
   transition:
     opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
@@ -311,7 +322,7 @@ code {
 
 .slide-drawer.is-closing {
   opacity: 0;
-  transform: translateX(-36px) scale(0.97);
+  transform: translateX(-28px) scale(0.98);
   pointer-events: none;
 }
 
@@ -377,7 +388,7 @@ code {
 
 .drawer-form {
   display: grid;
-  grid-template-columns: 1fr 1fr 150px 95px auto;
+  grid-template-columns: 1fr 1fr 155px 95px auto;
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -395,7 +406,6 @@ code {
   color: var(--text);
 }
 
-/* Поля ввода, кнопки, таблицы и уведомления */
 input,
 select {
   width: 100%;
@@ -585,81 +595,6 @@ tr:last-child td {
   font-size: 13px;
 }
 
-/* Навигация и карточки для отдельных страниц */
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  margin-bottom: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.nav-links a {
-  padding: 6px 11px;
-  border-radius: 8px;
-  font-size: 13px;
-  color: var(--muted);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.nav-links a:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-
-.nav-links a.active {
-  background: var(--accent-soft);
-  color: var(--accent-hover);
-  font-weight: 600;
-}
-
-.nav-user {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 16px;
-}
-
-h1 {
-  margin: 0 0 6px;
-  font-size: 21px;
-}
-
-h2 {
-  margin: 0;
-  font-size: 17px;
-}
-
-.subtitle {
-  margin: 0 0 16px;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 165px 105px auto;
-  gap: 10px;
-}
-
-/* Адаптив */
 @media (max-width: 1120px) {
   .drawer-form {
     grid-template-columns: 1fr 1fr;
@@ -672,23 +607,23 @@ h2 {
 
 @media (max-width: 980px) {
   .container {
-    padding-top: 42px;
+    padding-top: 40px;
   }
 
   .hub-wrap {
-    min-height: calc(100vh - 82px);
-    justify-content: center;
-    padding: 20px 0;
+    min-height: calc(100vh - 80px);
+    padding: 16px 0;
   }
 
-  .hub-stage {
+  .hub-stage,
+  .hub-stage.has-drawer {
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     max-width: 540px;
   }
 
   .hub-stage.has-drawer {
-    align-items: center;
     gap: 14px;
   }
 
@@ -698,7 +633,7 @@ h2 {
 
   .slide-drawer {
     width: 100%;
-    transform: translateY(-18px) scale(0.98);
+    transform: translateY(-16px) scale(0.98);
   }
 
   .slide-drawer.is-open {
@@ -707,13 +642,7 @@ h2 {
 
   .slide-drawer.is-closing {
     opacity: 0;
-    transform: translateY(-18px) scale(0.98);
-  }
-}
-
-@media (max-width: 780px) {
-  .form-row {
-    grid-template-columns: 1fr;
+    transform: translateY(-16px) scale(0.98);
   }
 }
 
