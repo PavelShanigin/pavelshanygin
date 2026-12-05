@@ -22,7 +22,7 @@
             <h1 class="hub-title">Dota 2 Roster &amp; MMR</h1>
             <div class="hub-role-sub">Web-приложение · Supabase · Firebase · RBAC</div>
             <p class="hub-desc">
-              Учёт игроков, команд, рангов от Рекрута 1 до Титана и MMR с авторизацией и ролями <code>admin</code> / <code>viewer</code>.
+              Учёт игроков, команд, рангов от Рекрута 1 до Титана и MMR с ролями <code>admin</code> / <code>viewer</code>.
             </p>
           </div>
 
@@ -102,10 +102,24 @@
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-    import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { ref, get, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_TABLE } from "./js/supabase-config.js";
     import { FIREBASE_NODE } from "./js/firebase-config.js";
-    import { db, subscribeAuth } from "./js/auth-core.js";
+    import { auth, db, subscribeAuth } from "./js/auth-core.js";
+
+    const RANKS = [
+      "Рекрут 1", "Рекрут 2", "Рекрут 3", "Рекрут 4", "Рекрут 5",
+      "Страж 1", "Страж 2", "Страж 3", "Страж 4", "Страж 5",
+      "Рыцарь 1", "Рыцарь 2", "Рыцарь 3", "Рыцарь 4", "Рыцарь 5",
+      "Властелин 1", "Властелин 2", "Властелин 3", "Властелин 4", "Властелин 5",
+      "Легенда 1", "Легенда 2", "Легенда 3", "Легенда 4", "Легенда 5",
+      "Божество 1", "Божество 2", "Божество 3", "Божество 4", "Божество 5",
+      "Титан"
+    ];
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const playersRef = ref(db, FIREBASE_NODE);
 
     const roleTag = document.getElementById("hubRoleTag");
     const supaStat = document.getElementById("statSupaCount");
@@ -114,108 +128,426 @@
     const drawerBody = document.getElementById("drawerBody");
     const panelButtons = document.querySelectorAll(".hub-item[data-panel]");
 
-    let currentRoleText = "Гость";
-    let supaCountText = "0";
-    let fireCountText = "0";
+    let currentAuthState = { user: null, role: "viewer" };
+    let isAdmin = false;
     let activeKey = null;
     let swapTimer = null;
+    let rtUnsubscribe = null;
 
-    function getPanelsData() {
-      return {
-        auth: {
-          badge: "RBAC · Auth",
-          title: "Авторизация",
-          text: "Вход через Google и GitHub. Первый вошедший аккаунт получает роль admin, остальные — viewer.",
-          rows: [
-            ["Провайдеры", "Google, GitHub"],
-            ["Текущая роль", currentRoleText],
-            ["Удаление записей", "Только admin"]
-          ],
-          href: "./auth.html",
-          cta: "Перейти к авторизации"
-        },
-        supabase: {
-          badge: "PostgreSQL · REST",
-          title: "Supabase: Select и Insert",
-          text: "Загрузка и добавление игроков в таблицу players с выбором ранга от Рекрута 1 до Титана и сортировкой.",
-          rows: [
-            ["Таблица", "public.players"],
-            ["Записей в базе", supaCountText],
-            ["Сортировка", "Ник, Команда, Ранг, MMR"]
-          ],
-          href: "./supabase.html",
-          cta: "Открыть Supabase"
-        },
-        "supabase-rt": {
-          badge: "PostgreSQL · Realtime",
-          title: "Supabase Realtime",
-          text: "Автоматическое обновление таблицы при вставке или удалении игроков без перезагрузки страницы.",
-          rows: [
-            ["Канал", "postgres_changes"],
-            ["Записей в базе", supaCountText],
-            ["Режим", "Мгновенная синхронизация"]
-          ],
-          href: "./supabase-realtime.html",
-          cta: "Открыть Supabase Realtime"
-        },
-        firebase: {
-          badge: "Realtime DB · REST",
-          title: "Firebase: Select и Insert",
-          text: "Работа с узлом players в Firebase Realtime Database: добавление игроков, рангов и кастомная сортировка.",
-          rows: [
-            ["Узел", FIREBASE_NODE],
-            ["Записей в базе", fireCountText],
-            ["Права удаления", "Проверка роли admin"]
-          ],
-          href: "./firebase.html",
-          cta: "Открыть Firebase"
-        },
-        "firebase-rt": {
-          badge: "Realtime DB · onValue",
-          title: "Firebase Realtime",
-          text: "Живая подписка на изменения узла players в Firebase — таблица обновляется при любых правках.",
-          rows: [
-            ["Подписка", "onValue()"],
-            ["Записей в базе", fireCountText],
-            ["Ранги", "31 ранг Dota 2"]
-          ],
-          href: "./firebase-realtime.html",
-          cta: "Открыть Firebase Realtime"
-        }
-      };
+    let panelRows = [];
+    let sortField = null;
+    let sortAsc = true;
+
+    function escapeHtml(val) {
+      return String(val ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
     }
 
-    function renderDrawerContent(key) {
-      const data = getPanelsData()[key];
-      if (!data) return;
+    function getRankWeight(rank) {
+      const idx = RANKS.indexOf(rank);
+      return idx === -1 ? -1 : idx;
+    }
+
+    function getRankOptionsHtml() {
+      return RANKS.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
+    }
+
+    function getSortedRows() {
+      if (!sortField) return [...panelRows];
+      return [...panelRows].sort((a, b) => {
+        let cmp = 0;
+        if (sortField === "mmr") {
+          cmp = Number(a.mmr) - Number(b.mmr);
+        } else if (sortField === "rank") {
+          cmp = getRankWeight(a.rank) - getRankWeight(b.rank);
+        } else {
+          cmp = String(a[sortField] ?? "").localeCompare(String(b[sortField] ?? ""), "ru", { sensitivity: "base" });
+        }
+        return sortAsc ? cmp : -cmp;
+      });
+    }
+
+    function setNotice(text, type = "") {
+      const el = document.getElementById("panelNotice");
+      if (!el) return;
+      if (!text) {
+        el.className = "notice";
+        el.textContent = "";
+        return;
+      }
+      el.textContent = text;
+      el.className = `notice show ${type}`.trim();
+    }
+
+    function stopRealtime() {
+      if (typeof rtUnsubscribe === "function") {
+        rtUnsubscribe();
+        rtUnsubscribe = null;
+      }
+      if (activeKey === "supabase-rt") {
+        supabase.removeAllChannels();
+      }
+    }
+
+    function closeDrawer() {
+      stopRealtime();
+      activeKey = null;
+      panelButtons.forEach((b) => b.classList.remove("is-open"));
+      drawer.classList.remove("is-open");
+    }
+
+    function updateSortButtonsUI() {
+      const labelMap = { nickname: "Ник", team: "Команда", rank: "Ранг", mmr: "MMR" };
+      drawerBody.querySelectorAll(".sort-btn").forEach((btn) => {
+        const field = btn.dataset.field;
+        if (field === sortField) {
+          btn.classList.add("active");
+          btn.textContent = `${labelMap[field]} ${sortAsc ? "↑" : "↓"}`;
+        } else {
+          btn.classList.remove("active");
+          btn.textContent = labelMap[field];
+        }
+      });
+    }
+
+    function renderRowsTable() {
+      const body = document.getElementById("panelTableBody");
+      if (!body) return;
+      const list = getSortedRows();
+      if (!list.length) {
+        body.innerHTML = `<tr><td colspan="5">Записей пока нет</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = list.map((item) => {
+        const delBtn = isAdmin
+          ? `<button type="button" class="btn btn-danger del-row-btn" data-id="${escapeHtml(item.id)}">Удалить</button>`
+          : `<span style="color: var(--muted); font-size: 12px;">—</span>`;
+        return `
+          <tr>
+            <td>${escapeHtml(item.nickname)}</td>
+            <td>${escapeHtml(item.team)}</td>
+            <td>${escapeHtml(item.rank || "Рекрут 1")}</td>
+            <td>${escapeHtml(item.mmr)}</td>
+            <td>${delBtn}</td>
+          </tr>
+        `;
+      }).join("");
+
+      body.querySelectorAll(".del-row-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleDeleteRow(btn.dataset.id));
+      });
+    }
+
+    async function refreshStats() {
+      try {
+        const { data } = await supabase.from(SUPABASE_TABLE).select("id");
+        if (Array.isArray(data) && supaStat) {
+          supaStat.textContent = String(data.length);
+        }
+      } catch (_) {}
+
+      try {
+        const snap = await get(playersRef);
+        if (snap.exists() && fireStat) {
+          fireStat.textContent = String(Object.keys(snap.val()).length);
+        } else if (fireStat) {
+          fireStat.textContent = "0";
+        }
+      } catch (_) {}
+    }
+
+    async function loadSupabaseRows() {
+      const { data, error } = await supabase.from(SUPABASE_TABLE).select("*");
+      if (error) {
+        setNotice(`Ошибка Supabase: ${error.message}`, "error");
+        return;
+      }
+      panelRows = data || [];
+      if (supaStat) supaStat.textContent = String(panelRows.length);
+      renderRowsTable();
+    }
+
+    async function loadFirebaseRows() {
+      try {
+        const snap = await get(playersRef);
+        panelRows = snap.exists()
+          ? Object.entries(snap.val()).map(([id, val]) => ({ id, ...val }))
+          : [];
+        if (fireStat) fireStat.textContent = String(panelRows.length);
+        renderRowsTable();
+      } catch (err) {
+        setNotice(`Ошибка Firebase: ${err.message}`, "error");
+      }
+    }
+
+    async function handleDeleteRow(id) {
+      if (!window.Auth?.isAdmin()) {
+        setNotice("Удаление доступно только пользователю с ролью admin.", "error");
+        return;
+      }
+      setNotice("");
+      try {
+        if (activeKey === "supabase" || activeKey === "supabase-rt") {
+          const { error } = await supabase.from(SUPABASE_TABLE).delete().eq("id", id);
+          if (error) throw error;
+          if (activeKey === "supabase") await loadSupabaseRows();
+        } else if (activeKey === "firebase" || activeKey === "firebase-rt") {
+          await remove(ref(db, `${FIREBASE_NODE}/${id}`));
+          if (activeKey === "firebase") await loadFirebaseRows();
+        }
+        await refreshStats();
+      } catch (err) {
+        setNotice(`Ошибка удаления: ${err.message}`, "error");
+      }
+    }
+
+    function renderAuthPanel() {
+      const { user, role } = currentAuthState;
+      drawerBody.innerHTML = `
+        <div class="drawer-top">
+          <div>
+            <div class="drawer-badge">RBAC · Firebase Auth</div>
+            <h2 class="drawer-title">Авторизация</h2>
+            <p class="drawer-sub">Первый вошедший получает роль <code>admin</code>, остальные — <code>viewer</code>.</p>
+          </div>
+          <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Закрыть">✕</button>
+        </div>
+        <div id="panelNotice" class="notice"></div>
+        <div class="auth-box">
+          ${!user ? `
+            <p class="drawer-sub">Войди через Google или GitHub, чтобы проверить права роли.</p>
+            <div class="auth-actions">
+              <button type="button" class="btn" id="googleLoginBtn">Войти через Google</button>
+              <button type="button" class="btn btn-secondary" id="githubLoginBtn">Войти через GitHub</button>
+            </div>
+          ` : `
+            <div class="profile-card">
+              <div><strong>Имя:</strong> ${escapeHtml(user.displayName || "Без имени")}</div>
+              <div><strong>Почта:</strong> ${escapeHtml(user.email || "Скрыта")}</div>
+              <div><strong>Роль:</strong> <code>${escapeHtml(role)}</code></div>
+              <div><strong>UID:</strong> <code>${escapeHtml(user.uid)}</code></div>
+            </div>
+            <div class="auth-actions">
+              <button type="button" class="btn btn-secondary" id="logoutBtn">Выйти</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById("closeDrawerBtn")?.addEventListener("click", closeDrawer);
+
+      document.getElementById("googleLoginBtn")?.addEventListener("click", async () => {
+        setNotice("");
+        try {
+          await signInWithPopup(auth, new GoogleAuthProvider());
+        } catch (err) {
+          setNotice(`Ошибка входа через Google: ${err.message}`, "error");
+        }
+      });
+
+      document.getElementById("githubLoginBtn")?.addEventListener("click", async () => {
+        setNotice("");
+        try {
+          await signInWithPopup(auth, new GithubAuthProvider());
+        } catch (err) {
+          setNotice(`Ошибка входа через GitHub: ${err.message}`, "error");
+        }
+      });
+
+      document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+        setNotice("");
+        try {
+          await signOut(auth);
+        } catch (err) {
+          setNotice(`Ошибка выхода: ${err.message}`, "error");
+        }
+      });
+    }
+
+    function renderDatabasePanel(key) {
+      const metaMap = {
+        supabase: {
+          badge: "Supabase · REST",
+          title: "Supabase: Select и Insert",
+          sub: "Таблица players: добавление с рангом, сортировка и удаление (только admin).",
+          isRealtime: false,
+          source: "supabase"
+        },
+        "supabase-rt": {
+          badge: "Supabase · Realtime",
+          title: "Supabase Realtime",
+          sub: "Таблица players обновляется автоматически при изменениях в базе.",
+          isRealtime: true,
+          source: "supabase"
+        },
+        firebase: {
+          badge: "Firebase · RTDB",
+          title: "Firebase: Select и Insert",
+          sub: `Узел ${FIREBASE_NODE}: добавление с рангом, сортировка и удаление (только admin).`,
+          isRealtime: false,
+          source: "firebase"
+        },
+        "firebase-rt": {
+          badge: "Firebase · onValue",
+          title: "Firebase Realtime",
+          sub: `Узел ${FIREBASE_NODE} слушается в реальном времени через onValue.`,
+          isRealtime: true,
+          source: "firebase"
+        }
+      };
+
+      const info = metaMap[key];
+      panelRows = [];
+      sortField = null;
+      sortAsc = true;
 
       drawerBody.innerHTML = `
         <div class="drawer-top">
           <div>
-            <div class="drawer-badge">${data.badge}</div>
-            <h2 class="drawer-title">${data.title}</h2>
+            <div class="drawer-badge">${info.badge}</div>
+            <h2 class="drawer-title">${info.title}</h2>
+            <p class="drawer-sub">${info.sub}</p>
           </div>
-          <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Закрыть панель">✕</button>
+          <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Закрыть">✕</button>
         </div>
-        <p class="drawer-text">${data.text}</p>
-        <div class="drawer-meta">
-          ${data.rows.map(([k, v]) => `
-            <div class="drawer-meta-row">
-              <span>${k}</span>
-              <strong>${v}</strong>
+
+        <form id="panelAddForm" class="drawer-form">
+          <input id="pNickname" type="text" placeholder="Ник" required>
+          <input id="pTeam" type="text" placeholder="Команда" required>
+          <select id="pRank" required>${getRankOptionsHtml()}</select>
+          <input id="pMmr" type="number" placeholder="MMR" required>
+          <button type="submit" class="btn">Добавить</button>
+        </form>
+
+        <div id="panelNotice" class="notice"></div>
+
+        <div class="toolbar">
+          <h3 class="toolbar-title">Игроки</h3>
+          <div class="btn-group">
+            <div class="sort-group">
+              <button type="button" class="sort-btn" data-field="nickname">Ник</button>
+              <button type="button" class="sort-btn" data-field="team">Команда</button>
+              <button type="button" class="sort-btn" data-field="rank">Ранг</button>
+              <button type="button" class="sort-btn" data-field="mmr">MMR</button>
             </div>
-          `).join("")}
+            ${!info.isRealtime ? `<button type="button" id="panelReloadBtn" class="btn btn-secondary">Загрузить</button>` : ""}
+          </div>
         </div>
-        <a href="${data.href}" class="drawer-go">${data.cta} →</a>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ник</th>
+                <th>Команда</th>
+                <th>Ранг</th>
+                <th>MMR</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="panelTableBody">
+              <tr><td colspan="5">Загрузка...</td></tr>
+            </tbody>
+          </table>
+        </div>
       `;
 
       document.getElementById("closeDrawerBtn")?.addEventListener("click", closeDrawer);
+
+      drawerBody.querySelectorAll(".sort-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const f = btn.dataset.field;
+          if (sortField === f) {
+            sortAsc = !sortAsc;
+          } else {
+            sortField = f;
+            sortAsc = true;
+          }
+          updateSortButtonsUI();
+          renderRowsTable();
+        });
+      });
+
+      document.getElementById("panelAddForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        setNotice("");
+
+        const payload = {
+          nickname: document.getElementById("pNickname").value.trim(),
+          team: document.getElementById("pTeam").value.trim(),
+          rank: document.getElementById("pRank").value,
+          mmr: Number(document.getElementById("pMmr").value)
+        };
+
+        if (!payload.nickname || !payload.team || !payload.rank || Number.isNaN(payload.mmr)) {
+          setNotice("Заполни все поля корректно.", "error");
+          return;
+        }
+
+        try {
+          if (info.source === "supabase") {
+            const { error } = await supabase.from(SUPABASE_TABLE).insert([payload]);
+            if (error) throw error;
+            e.target.reset();
+            setNotice("Игрок добавлен в Supabase.", "success");
+            if (!info.isRealtime) await loadSupabaseRows();
+          } else {
+            await push(playersRef, payload);
+            e.target.reset();
+            setNotice("Игрок добавлен в Firebase.", "success");
+            if (!info.isRealtime) await loadFirebaseRows();
+          }
+          await refreshStats();
+        } catch (err) {
+          setNotice(`Ошибка добавления: ${err.message}`, "error");
+        }
+      });
+
+      updateSortButtonsUI();
+
+      if (info.source === "supabase") {
+        loadSupabaseRows();
+        document.getElementById("panelReloadBtn")?.addEventListener("click", loadSupabaseRows);
+        if (info.isRealtime) {
+          supabase
+            .channel("hub-supabase-rt")
+            .on("postgres_changes", { event: "*", schema: "public", table: SUPABASE_TABLE }, () => {
+              loadSupabaseRows();
+            })
+            .subscribe();
+        }
+      } else {
+        if (info.isRealtime) {
+          rtUnsubscribe = onValue(
+            playersRef,
+            (snap) => {
+              panelRows = snap.exists()
+                ? Object.entries(snap.val()).map(([id, val]) => ({ id, ...val }))
+                : [];
+              if (fireStat) fireStat.textContent = String(panelRows.length);
+              renderRowsTable();
+            },
+            (err) => setNotice(`Ошибка подписки Firebase: ${err.message}`, "error")
+          );
+        } else {
+          loadFirebaseRows();
+          document.getElementById("panelReloadBtn")?.addEventListener("click", loadFirebaseRows);
+        }
+      }
     }
 
-    function closeDrawer() {
-      activeKey = null;
-      panelButtons.forEach((b) => b.classList.remove("is-open"));
-      drawer.classList.remove("is-open");
+    function renderActivePanel(key) {
+      if (key === "auth") {
+        renderAuthPanel();
+      } else {
+        renderDatabasePanel(key);
+      }
     }
 
     function openOrSwitchPanel(key) {
@@ -224,22 +556,19 @@
         return;
       }
 
+      stopRealtime();
       const wasOpen = drawer.classList.contains("is-open");
       activeKey = key;
-      panelButtons.forEach((b) => {
-        b.classList.toggle("is-open", b.dataset.panel === key);
-      });
+      panelButtons.forEach((b) => b.classList.toggle("is-open", b.dataset.panel === key));
 
       clearTimeout(swapTimer);
       if (!wasOpen) {
-        renderDrawerContent(key);
-        requestAnimationFrame(() => {
-          drawer.classList.add("is-open");
-        });
+        renderActivePanel(key);
+        requestAnimationFrame(() => drawer.classList.add("is-open"));
       } else {
         drawerBody.classList.add("is-swapping");
         swapTimer = setTimeout(() => {
-          renderDrawerContent(key);
+          renderActivePanel(key);
           drawerBody.classList.remove("is-swapping");
         }, 140);
       }
@@ -249,28 +578,20 @@
       btn.addEventListener("click", () => openOrSwitchPanel(btn.dataset.panel));
     });
 
-    subscribeAuth(({ user, role }) => {
-      currentRoleText = user ? (role === "admin" ? "admin" : "viewer") : "Гость";
-      if (roleTag) roleTag.textContent = currentRoleText;
-      if (activeKey === "auth") renderDrawerContent("auth");
+    subscribeAuth((state) => {
+      currentAuthState = state;
+      isAdmin = state.role === "admin";
+      if (roleTag) {
+        roleTag.textContent = state.user ? state.role : "Гость";
+      }
+      if (activeKey === "auth") {
+        renderAuthPanel();
+      } else if (activeKey) {
+        renderRowsTable();
+      }
     });
 
-    try {
-      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      const { data } = await supabase.from(SUPABASE_TABLE).select("id");
-      if (Array.isArray(data)) {
-        supaCountText = String(data.length);
-        if (supaStat) supaStat.textContent = supaCountText;
-      }
-    } catch (_) {}
-
-    try {
-      const snap = await get(ref(db, FIREBASE_NODE));
-      if (snap.exists()) {
-        fireCountText = String(Object.keys(snap.val()).length);
-        if (fireStat) fireStat.textContent = fireCountText;
-      }
-    } catch (_) {}
+    refreshStats();
   </script>
 </body>
 </html>
