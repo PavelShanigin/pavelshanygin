@@ -9,82 +9,94 @@
 <body>
   <div class="container">
     <div class="hub-wrap">
-      <main class="hub-card">
-        <div class="hub-header">
-          <div class="hub-badge-avatar">D2</div>
-          <h1 class="hub-title">Dota 2 Roster &amp; MMR</h1>
-          <div class="hub-role-sub">Web · Supabase · Firebase · RBAC</div>
-          <p class="hub-desc">
-            Учёт игроков, команд, рангов от Рекрута 1 до Титана и MMR с авторизацией и ролями <code>admin</code> / <code>viewer</code>.
-          </p>
-        </div>
-
-        <div class="hub-links">
-          <a href="./auth.html" class="hub-item">
-            <span class="hub-item-left">
-              <span>🔐</span>
-              <span>Авторизация (Google / GitHub)</span>
-            </span>
-            <span class="hub-item-tag" id="hubRoleTag">Роли</span>
-          </a>
-        </div>
-
-        <div class="hub-section-label">Разделы баз данных</div>
-
-        <div class="hub-links">
-          <a href="./supabase.html" class="hub-item">
-            <span class="hub-item-left">
-              <span>🗄️</span>
-              <span>Supabase: Select и Insert</span>
-            </span>
-            <span class="hub-item-tag">SQL</span>
-          </a>
-
-          <a href="./supabase-realtime.html" class="hub-item">
-            <span class="hub-item-left">
-              <span>⚡</span>
-              <span>Supabase Realtime</span>
-            </span>
-            <span class="hub-item-tag">Live</span>
-          </a>
-
-          <a href="./firebase.html" class="hub-item">
-            <span class="hub-item-left">
-              <span>🔥</span>
-              <span>Firebase: Select и Insert</span>
-            </span>
-            <span class="hub-item-tag">RTDB</span>
-          </a>
-
-          <a href="./firebase-realtime.html" class="hub-item">
-            <span class="hub-item-left">
-              <span>📡</span>
-              <span>Firebase Realtime</span>
-            </span>
-            <span class="hub-item-tag">Live</span>
-          </a>
-        </div>
-
-        <a href="https://github.com/PavelShanigin/pavelshanygin" target="_blank" rel="noopener noreferrer" class="hub-cta">
-          <span>★</span>
-          <span>Открыть репозиторий на GitHub</span>
-        </a>
-
-        <div class="hub-stats">
-          <div>
-            <div class="hub-stat-val" id="statSupaCount">0</div>
-            <div class="hub-stat-lbl">Supabase</div>
+      <div class="hub-stage">
+        <main class="hub-card">
+          <div class="hub-header">
+            <div class="hub-badge-avatar" aria-label="Dota 2">
+              <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7.5 6.5L29.5 28.5L26 32L4 10L7.5 6.5Z" fill="currentColor"/>
+                <path d="M23.5 7.5H29.5V13.5L23.5 7.5Z" fill="currentColor"/>
+                <path d="M6.5 22.5L12.5 28.5H6.5V22.5Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <h1 class="hub-title">Dota 2 Roster &amp; MMR</h1>
+            <div class="hub-role-sub">Web-приложение · Supabase · Firebase · RBAC</div>
+            <p class="hub-desc">
+              Учёт игроков, команд, рангов от Рекрута 1 до Титана и MMR с авторизацией и ролями <code>admin</code> / <code>viewer</code>.
+            </p>
           </div>
-          <div>
-            <div class="hub-stat-val" id="statFireCount">0</div>
-            <div class="hub-stat-lbl">Firebase</div>
+
+          <div class="hub-links">
+            <button type="button" class="hub-item" data-panel="auth">
+              <span class="hub-item-left">
+                <span>🔐</span>
+                <span>Авторизация (Google / GitHub)</span>
+              </span>
+              <span class="hub-item-tag" id="hubRoleTag">Роли</span>
+            </button>
           </div>
-          <div>
-            <div class="hub-stat-val">31</div>
-            <div class="hub-stat-lbl">Рангов</div>
+
+          <div class="hub-section-label">Разделы баз данных</div>
+
+          <div class="hub-links">
+            <button type="button" class="hub-item" data-panel="supabase">
+              <span class="hub-item-left">
+                <span>🗄️</span>
+                <span>Supabase: Select и Insert</span>
+              </span>
+              <span class="hub-item-tag">SQL</span>
+            </button>
+
+            <button type="button" class="hub-item" data-panel="supabase-rt">
+              <span class="hub-item-left">
+                <span>⚡</span>
+                <span>Supabase Realtime</span>
+              </span>
+              <span class="hub-item-tag">Live</span>
+            </button>
+
+            <button type="button" class="hub-item" data-panel="firebase">
+              <span class="hub-item-left">
+                <span>🔥</span>
+                <span>Firebase: Select и Insert</span>
+              </span>
+              <span class="hub-item-tag">RTDB</span>
+            </button>
+
+            <button type="button" class="hub-item" data-panel="firebase-rt">
+              <span class="hub-item-left">
+                <span>📡</span>
+                <span>Firebase Realtime</span>
+              </span>
+              <span class="hub-item-tag">Live</span>
+            </button>
           </div>
-        </div>
-      </main>
+
+          <a href="https://github.com/PavelShanigin/pavelshanygin" target="_blank" rel="noopener noreferrer" class="hub-cta">
+            <span>★</span>
+            <span>Открыть репозиторий на GitHub</span>
+          </a>
+
+          <div class="hub-stats">
+            <div>
+              <div class="hub-stat-val" id="statSupaCount">0</div>
+              <div class="hub-stat-lbl">Supabase</div>
+            </div>
+            <div>
+              <div class="hub-stat-val" id="statFireCount">0</div>
+              <div class="hub-stat-lbl">Firebase</div>
+            </div>
+            <div>
+              <div class="hub-stat-val">31</div>
+              <div class="hub-stat-lbl">ранг</div>
+            </div>
+          </div>
+        </main>
+
+        <aside id="slideDrawer" class="slide-drawer" aria-live="polite">
+          <div id="drawerBody" class="drawer-body"></div>
+        </aside>
+      </div>
     </div>
   </div>
 
@@ -98,24 +110,165 @@
     const roleTag = document.getElementById("hubRoleTag");
     const supaStat = document.getElementById("statSupaCount");
     const fireStat = document.getElementById("statFireCount");
+    const drawer = document.getElementById("slideDrawer");
+    const drawerBody = document.getElementById("drawerBody");
+    const panelButtons = document.querySelectorAll(".hub-item[data-panel]");
+
+    let currentRoleText = "Гость";
+    let supaCountText = "0";
+    let fireCountText = "0";
+    let activeKey = null;
+    let swapTimer = null;
+
+    function getPanelsData() {
+      return {
+        auth: {
+          badge: "RBAC · Auth",
+          title: "Авторизация",
+          text: "Вход через Google и GitHub. Первый вошедший аккаунт получает роль admin, остальные — viewer.",
+          rows: [
+            ["Провайдеры", "Google, GitHub"],
+            ["Текущая роль", currentRoleText],
+            ["Удаление записей", "Только admin"]
+          ],
+          href: "./auth.html",
+          cta: "Перейти к авторизации"
+        },
+        supabase: {
+          badge: "PostgreSQL · REST",
+          title: "Supabase: Select и Insert",
+          text: "Загрузка и добавление игроков в таблицу players с выбором ранга от Рекрута 1 до Титана и сортировкой.",
+          rows: [
+            ["Таблица", "public.players"],
+            ["Записей в базе", supaCountText],
+            ["Сортировка", "Ник, Команда, Ранг, MMR"]
+          ],
+          href: "./supabase.html",
+          cta: "Открыть Supabase"
+        },
+        "supabase-rt": {
+          badge: "PostgreSQL · Realtime",
+          title: "Supabase Realtime",
+          text: "Автоматическое обновление таблицы при вставке или удалении игроков без перезагрузки страницы.",
+          rows: [
+            ["Канал", "postgres_changes"],
+            ["Записей в базе", supaCountText],
+            ["Режим", "Мгновенная синхронизация"]
+          ],
+          href: "./supabase-realtime.html",
+          cta: "Открыть Supabase Realtime"
+        },
+        firebase: {
+          badge: "Realtime DB · REST",
+          title: "Firebase: Select и Insert",
+          text: "Работа с узлом players в Firebase Realtime Database: добавление игроков, рангов и кастомная сортировка.",
+          rows: [
+            ["Узел", FIREBASE_NODE],
+            ["Записей в базе", fireCountText],
+            ["Права удаления", "Проверка роли admin"]
+          ],
+          href: "./firebase.html",
+          cta: "Открыть Firebase"
+        },
+        "firebase-rt": {
+          badge: "Realtime DB · onValue",
+          title: "Firebase Realtime",
+          text: "Живая подписка на изменения узла players в Firebase — таблица обновляется при любых правках.",
+          rows: [
+            ["Подписка", "onValue()"],
+            ["Записей в базе", fireCountText],
+            ["Ранги", "31 ранг Dota 2"]
+          ],
+          href: "./firebase-realtime.html",
+          cta: "Открыть Firebase Realtime"
+        }
+      };
+    }
+
+    function renderDrawerContent(key) {
+      const data = getPanelsData()[key];
+      if (!data) return;
+
+      drawerBody.innerHTML = `
+        <div class="drawer-top">
+          <div>
+            <div class="drawer-badge">${data.badge}</div>
+            <h2 class="drawer-title">${data.title}</h2>
+          </div>
+          <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Закрыть панель">✕</button>
+        </div>
+        <p class="drawer-text">${data.text}</p>
+        <div class="drawer-meta">
+          ${data.rows.map(([k, v]) => `
+            <div class="drawer-meta-row">
+              <span>${k}</span>
+              <strong>${v}</strong>
+            </div>
+          `).join("")}
+        </div>
+        <a href="${data.href}" class="drawer-go">${data.cta} →</a>
+      `;
+
+      document.getElementById("closeDrawerBtn")?.addEventListener("click", closeDrawer);
+    }
+
+    function closeDrawer() {
+      activeKey = null;
+      panelButtons.forEach((b) => b.classList.remove("is-open"));
+      drawer.classList.remove("is-open");
+    }
+
+    function openOrSwitchPanel(key) {
+      if (activeKey === key) {
+        closeDrawer();
+        return;
+      }
+
+      const wasOpen = drawer.classList.contains("is-open");
+      activeKey = key;
+      panelButtons.forEach((b) => {
+        b.classList.toggle("is-open", b.dataset.panel === key);
+      });
+
+      clearTimeout(swapTimer);
+      if (!wasOpen) {
+        renderDrawerContent(key);
+        requestAnimationFrame(() => {
+          drawer.classList.add("is-open");
+        });
+      } else {
+        drawerBody.classList.add("is-swapping");
+        swapTimer = setTimeout(() => {
+          renderDrawerContent(key);
+          drawerBody.classList.remove("is-swapping");
+        }, 140);
+      }
+    }
+
+    panelButtons.forEach((btn) => {
+      btn.addEventListener("click", () => openOrSwitchPanel(btn.dataset.panel));
+    });
 
     subscribeAuth(({ user, role }) => {
-      if (!roleTag) return;
-      roleTag.textContent = user ? (role === "admin" ? "admin" : "viewer") : "Гость";
+      currentRoleText = user ? (role === "admin" ? "admin" : "viewer") : "Гость";
+      if (roleTag) roleTag.textContent = currentRoleText;
+      if (activeKey === "auth") renderDrawerContent("auth");
     });
 
     try {
       const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const { data } = await supabase.from(SUPABASE_TABLE).select("id");
-      if (Array.isArray(data) && supaStat) {
-        supaStat.textContent = String(data.length);
+      if (Array.isArray(data)) {
+        supaCountText = String(data.length);
+        if (supaStat) supaStat.textContent = supaCountText;
       }
     } catch (_) {}
 
     try {
       const snap = await get(ref(db, FIREBASE_NODE));
-      if (snap.exists() && fireStat) {
-        fireStat.textContent = String(Object.keys(snap.val()).length);
+      if (snap.exists()) {
+        fireCountText = String(Object.keys(snap.val()).length);
+        if (fireStat) fireStat.textContent = fireCountText;
       }
     } catch (_) {}
   </script>
