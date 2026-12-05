@@ -121,6 +121,7 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const playersRef = ref(db, FIREBASE_NODE);
 
+    const hubStage = document.querySelector(".hub-stage");
     const roleTag = document.getElementById("hubRoleTag");
     const supaStat = document.getElementById("statSupaCount");
     const fireStat = document.getElementById("statFireCount");
@@ -132,6 +133,7 @@
     let isAdmin = false;
     let activeKey = null;
     let swapTimer = null;
+    let closeTimer = null;
     let rtUnsubscribe = null;
 
     let panelRows = [];
@@ -198,7 +200,18 @@
       stopRealtime();
       activeKey = null;
       panelButtons.forEach((b) => b.classList.remove("is-open"));
+      if (!drawer.classList.contains("is-mounted")) return;
+
+      clearTimeout(closeTimer);
       drawer.classList.remove("is-open");
+      drawer.classList.add("is-closing");
+      hubStage.classList.remove("has-drawer");
+
+      closeTimer = setTimeout(() => {
+        drawer.classList.remove("is-closing");
+        drawer.classList.remove("is-mounted");
+        drawerBody.innerHTML = "";
+      }, 320);
     }
 
     function updateSortButtonsUI() {
@@ -556,21 +569,30 @@
         return;
       }
 
+      clearTimeout(closeTimer);
+      clearTimeout(swapTimer);
       stopRealtime();
+
       const wasOpen = drawer.classList.contains("is-open");
       activeKey = key;
       panelButtons.forEach((b) => b.classList.toggle("is-open", b.dataset.panel === key));
 
-      clearTimeout(swapTimer);
       if (!wasOpen) {
+        drawer.classList.remove("is-closing");
+        drawer.classList.add("is-mounted");
+        hubStage.classList.add("has-drawer");
         renderActivePanel(key);
-        requestAnimationFrame(() => drawer.classList.add("is-open"));
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            drawer.classList.add("is-open");
+          });
+        });
       } else {
         drawerBody.classList.add("is-swapping");
         swapTimer = setTimeout(() => {
           renderActivePanel(key);
           drawerBody.classList.remove("is-swapping");
-        }, 140);
+        }, 150);
       }
     }
 
