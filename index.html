@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dota 2 Esports — Лабораторная работа</title>
+  <title>Dota 2 Roster Terminal</title>
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
@@ -11,6 +11,14 @@
     <div class="hub-wrap">
       <div class="hub-stage">
         <main class="hub-card">
+          <div class="hub-topbar">
+            <span class="hub-live-pill">
+              <span class="hub-dot"></span>
+              <span>Dota 2 Hub</span>
+            </span>
+            <span id="hubSessionStatus">Роль: Гость</span>
+          </div>
+
           <div class="hub-header">
             <div class="hub-badge-avatar" aria-label="Dota 2">
               <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -22,27 +30,27 @@
             <h1 class="hub-title">Dota 2 Roster &amp; MMR</h1>
             <div class="hub-role-sub">Web-приложение · Supabase · Firebase · RBAC</div>
             <p class="hub-desc">
-              Учёт игроков, команд, рангов от Рекрута 1 до Титана и MMR с ролями <code>admin</code> / <code>viewer</code>.
+              Командный терминал учёта игроков: ники, составы, 31 ранг от Рекрута 1 до Титана и MMR с контролем прав <code>admin</code> / <code>viewer</code>.
             </p>
           </div>
 
           <div class="hub-links">
             <button type="button" class="hub-item" data-panel="auth">
               <span class="hub-item-left">
-                <span>🔐</span>
-                <span>Авторизация (Google / GitHub)</span>
+                <span>🛡️</span>
+                <span>Профиль и права доступа</span>
               </span>
-              <span class="hub-item-tag" id="hubRoleTag">Роли</span>
+              <span class="hub-item-tag" id="hubRoleTag">Гость</span>
             </button>
           </div>
 
-          <div class="hub-section-label">Разделы баз данных</div>
+          <div class="hub-section-label">Хранилища составов</div>
 
           <div class="hub-links">
             <button type="button" class="hub-item" data-panel="supabase">
               <span class="hub-item-left">
                 <span>🗄️</span>
-                <span>Supabase: Select и Insert</span>
+                <span>База ростера · Supabase</span>
               </span>
               <span class="hub-item-tag">SQL</span>
             </button>
@@ -50,7 +58,7 @@
             <button type="button" class="hub-item" data-panel="supabase-rt">
               <span class="hub-item-left">
                 <span>⚡</span>
-                <span>Supabase Realtime</span>
+                <span>Живой эфир · Supabase RT</span>
               </span>
               <span class="hub-item-tag">Live</span>
             </button>
@@ -58,7 +66,7 @@
             <button type="button" class="hub-item" data-panel="firebase">
               <span class="hub-item-left">
                 <span>🔥</span>
-                <span>Firebase: Select и Insert</span>
+                <span>База ростера · Firebase</span>
               </span>
               <span class="hub-item-tag">RTDB</span>
             </button>
@@ -66,7 +74,7 @@
             <button type="button" class="hub-item" data-panel="firebase-rt">
               <span class="hub-item-left">
                 <span>📡</span>
-                <span>Firebase Realtime</span>
+                <span>Живой эфир · Firebase RT</span>
               </span>
               <span class="hub-item-tag">Live</span>
             </button>
@@ -123,6 +131,7 @@
 
     const hubStage = document.querySelector(".hub-stage");
     const roleTag = document.getElementById("hubRoleTag");
+    const sessionStatus = document.getElementById("hubSessionStatus");
     const supaStat = document.getElementById("statSupaCount");
     const fireStat = document.getElementById("statFireCount");
     const drawer = document.getElementById("slideDrawer");
@@ -137,6 +146,7 @@
     let rtUnsubscribe = null;
 
     let panelRows = [];
+    let searchQuery = "";
     let sortField = null;
     let sortAsc = true;
 
@@ -159,9 +169,19 @@
       return RANKS.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
     }
 
-    function getSortedRows() {
-      if (!sortField) return [...panelRows];
-      return [...panelRows].sort((a, b) => {
+    function getFilteredAndSortedRows() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = q
+        ? panelRows.filter((item) =>
+            String(item.nickname ?? "").toLowerCase().includes(q) ||
+            String(item.team ?? "").toLowerCase().includes(q) ||
+            String(item.rank ?? "").toLowerCase().includes(q)
+          )
+        : [...panelRows];
+
+      if (!sortField) return filtered;
+
+      return filtered.sort((a, b) => {
         let cmp = 0;
         if (sortField === "mmr") {
           cmp = Number(a.mmr) - Number(b.mmr);
@@ -228,12 +248,28 @@
       });
     }
 
+    function renderSummaryBar(list) {
+      const shownEl = document.getElementById("summaryShown");
+      const avgEl = document.getElementById("summaryAvgMmr");
+      if (!shownEl || !avgEl) return;
+
+      shownEl.textContent = String(list.length);
+      if (!list.length) {
+        avgEl.textContent = "—";
+        return;
+      }
+      const sum = list.reduce((acc, row) => acc + (Number(row.mmr) || 0), 0);
+      avgEl.textContent = String(Math.round(sum / list.length));
+    }
+
     function renderRowsTable() {
       const body = document.getElementById("panelTableBody");
       if (!body) return;
-      const list = getSortedRows();
+      const list = getFilteredAndSortedRows();
+      renderSummaryBar(list);
+
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="5">Записей пока нет</td></tr>`;
+        body.innerHTML = `<tr><td colspan="5">Совпадений или записей пока нет</td></tr>`;
         return;
       }
 
@@ -325,29 +361,29 @@
       drawerBody.innerHTML = `
         <div class="drawer-top">
           <div>
-            <div class="drawer-badge">RBAC · Firebase Auth</div>
-            <h2 class="drawer-title">Авторизация</h2>
-            <p class="drawer-sub">Первый вошедший получает роль <code>admin</code>, остальные — <code>viewer</code>.</p>
+            <div class="drawer-badge">RBAC · Доступ</div>
+            <h2 class="drawer-title">Профиль и права доступа</h2>
+            <p class="drawer-sub">Первый вошедший аккаунт получает роль <code>admin</code>, остальные — <code>viewer</code>.</p>
           </div>
           <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Закрыть">✕</button>
         </div>
         <div id="panelNotice" class="notice"></div>
         <div class="auth-box">
           ${!user ? `
-            <p class="drawer-sub">Войди через Google или GitHub, чтобы проверить права роли.</p>
+            <p class="drawer-sub">Авторизуйся через Google или GitHub, чтобы проверить текущую роль и права на удаление.</p>
             <div class="auth-actions">
               <button type="button" class="btn" id="googleLoginBtn">Войти через Google</button>
               <button type="button" class="btn btn-secondary" id="githubLoginBtn">Войти через GitHub</button>
             </div>
           ` : `
             <div class="profile-card">
-              <div><strong>Имя:</strong> ${escapeHtml(user.displayName || "Без имени")}</div>
-              <div><strong>Почта:</strong> ${escapeHtml(user.email || "Скрыта")}</div>
+              <div><strong>Игрок / имя:</strong> ${escapeHtml(user.displayName || "Без имени")}</div>
+              <div><strong>Email:</strong> ${escapeHtml(user.email || "Скрыт")}</div>
               <div><strong>Роль:</strong> <code>${escapeHtml(role)}</code></div>
               <div><strong>UID:</strong> <code>${escapeHtml(user.uid)}</code></div>
             </div>
             <div class="auth-actions">
-              <button type="button" class="btn btn-secondary" id="logoutBtn">Выйти</button>
+              <button type="button" class="btn btn-secondary" id="logoutBtn">Выйти из аккаунта</button>
             </div>
           `}
         </div>
@@ -386,30 +422,30 @@
     function renderDatabasePanel(key) {
       const metaMap = {
         supabase: {
-          badge: "Supabase · REST",
-          title: "Supabase: Select и Insert",
-          sub: "Таблица players: добавление с рангом, сортировка и удаление (только admin).",
+          badge: "Supabase · SQL",
+          title: "База ростера · Supabase",
+          sub: "Таблица players: запись новых игроков с рангом, сортировка и удаление (только admin).",
           isRealtime: false,
           source: "supabase"
         },
         "supabase-rt": {
-          badge: "Supabase · Realtime",
-          title: "Supabase Realtime",
+          badge: "Supabase · Live",
+          title: "Живой эфир · Supabase RT",
           sub: "Таблица players обновляется автоматически при изменениях в базе.",
           isRealtime: true,
           source: "supabase"
         },
         firebase: {
           badge: "Firebase · RTDB",
-          title: "Firebase: Select и Insert",
-          sub: `Узел ${FIREBASE_NODE}: добавление с рангом, сортировка и удаление (только admin).`,
+          title: "База ростера · Firebase",
+          sub: `Узел ${FIREBASE_NODE}: запись игроков с рангом, сортировка и удаление (только admin).`,
           isRealtime: false,
           source: "firebase"
         },
         "firebase-rt": {
-          badge: "Firebase · onValue",
-          title: "Firebase Realtime",
-          sub: `Узел ${FIREBASE_NODE} слушается в реальном времени через onValue.`,
+          badge: "Firebase · Live",
+          title: "Живой эфир · Firebase RT",
+          sub: `Узел ${FIREBASE_NODE} синхронизируется в реальном времени через onValue.`,
           isRealtime: true,
           source: "firebase"
         }
@@ -417,6 +453,7 @@
 
       const info = metaMap[key];
       panelRows = [];
+      searchQuery = "";
       sortField = null;
       sortAsc = true;
 
@@ -431,17 +468,22 @@
         </div>
 
         <form id="panelAddForm" class="drawer-form">
-          <input id="pNickname" type="text" placeholder="Ник" required>
+          <input id="pNickname" type="text" placeholder="Ник игрока" required>
           <input id="pTeam" type="text" placeholder="Команда" required>
           <select id="pRank" required>${getRankOptionsHtml()}</select>
           <input id="pMmr" type="number" placeholder="MMR" required>
-          <button type="submit" class="btn">Добавить</button>
+          <button type="submit" class="btn">В состав</button>
         </form>
 
         <div id="panelNotice" class="notice"></div>
 
+        <div class="drawer-summary">
+          <span>В списке: <strong id="summaryShown">0</strong></span>
+          <span>Средний MMR: <strong id="summaryAvgMmr">—</strong></span>
+        </div>
+
         <div class="toolbar">
-          <h3 class="toolbar-title">Игроки</h3>
+          <input id="panelSearchInput" type="search" class="search-input" placeholder="Фильтр: ник, команда, ранг...">
           <div class="btn-group">
             <div class="sort-group">
               <button type="button" class="sort-btn" data-field="nickname">Ник</button>
@@ -449,7 +491,7 @@
               <button type="button" class="sort-btn" data-field="rank">Ранг</button>
               <button type="button" class="sort-btn" data-field="mmr">MMR</button>
             </div>
-            ${!info.isRealtime ? `<button type="button" id="panelReloadBtn" class="btn btn-secondary">Загрузить</button>` : ""}
+            ${!info.isRealtime ? `<button type="button" id="panelReloadBtn" class="btn btn-secondary">Обновить</button>` : ""}
           </div>
         </div>
 
@@ -472,6 +514,11 @@
       `;
 
       document.getElementById("closeDrawerBtn")?.addEventListener("click", closeDrawer);
+
+      document.getElementById("panelSearchInput")?.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderRowsTable();
+      });
 
       drawerBody.querySelectorAll(".sort-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -508,12 +555,12 @@
             const { error } = await supabase.from(SUPABASE_TABLE).insert([payload]);
             if (error) throw error;
             e.target.reset();
-            setNotice("Игрок добавлен в Supabase.", "success");
+            setNotice("Игрок добавлен в состав (Supabase).", "success");
             if (!info.isRealtime) await loadSupabaseRows();
           } else {
             await push(playersRef, payload);
             e.target.reset();
-            setNotice("Игрок добавлен в Firebase.", "success");
+            setNotice("Игрок добавлен в состав (Firebase).", "success");
             if (!info.isRealtime) await loadFirebaseRows();
           }
           await refreshStats();
@@ -603,9 +650,9 @@
     subscribeAuth((state) => {
       currentAuthState = state;
       isAdmin = state.role === "admin";
-      if (roleTag) {
-        roleTag.textContent = state.user ? state.role : "Гость";
-      }
+      const label = state.user ? state.role : "Гость";
+      if (roleTag) roleTag.textContent = label;
+      if (sessionStatus) sessionStatus.textContent = `Роль: ${label}`;
       if (activeKey === "auth") {
         renderAuthPanel();
       } else if (activeKey) {
