@@ -133,17 +133,18 @@ h2 {
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 130px auto;
+  grid-template-columns: 1fr 1fr 165px 110px auto;
   gap: 10px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 780px) {
   .form-row {
     grid-template-columns: 1fr;
   }
 }
 
-input {
+input,
+select {
   width: 100%;
   padding: 9px 12px;
   font-size: 14px;
@@ -154,7 +155,8 @@ input {
   outline: none;
 }
 
-input:focus {
+input:focus,
+select:focus {
   border-color: var(--accent);
 }
 
