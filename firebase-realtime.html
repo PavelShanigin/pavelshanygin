@@ -27,6 +27,39 @@
       <form id="addForm" class="form-row">
         <input id="nicknameInput" type="text" placeholder="Ник (например, Miracle-)" required>
         <input id="teamInput" type="text" placeholder="Команда (например, Nigma Galaxy)" required>
+        <select id="rankInput" required>
+          <option value="Рекрут 1">Рекрут 1</option>
+          <option value="Рекрут 2">Рекрут 2</option>
+          <option value="Рекрут 3">Рекрут 3</option>
+          <option value="Рекрут 4">Рекрут 4</option>
+          <option value="Рекрут 5">Рекрут 5</option>
+          <option value="Страж 1">Страж 1</option>
+          <option value="Страж 2">Страж 2</option>
+          <option value="Страж 3">Страж 3</option>
+          <option value="Страж 4">Страж 4</option>
+          <option value="Страж 5">Страж 5</option>
+          <option value="Рыцарь 1">Рыцарь 1</option>
+          <option value="Рыцарь 2">Рыцарь 2</option>
+          <option value="Рыцарь 3">Рыцарь 3</option>
+          <option value="Рыцарь 4">Рыцарь 4</option>
+          <option value="Рыцарь 5">Рыцарь 5</option>
+          <option value="Властелин 1">Властелин 1</option>
+          <option value="Властелин 2">Властелин 2</option>
+          <option value="Властелин 3">Властелин 3</option>
+          <option value="Властелин 4">Властелин 4</option>
+          <option value="Властелин 5">Властелин 5</option>
+          <option value="Легенда 1">Легенда 1</option>
+          <option value="Легенда 2">Легенда 2</option>
+          <option value="Легенда 3">Легенда 3</option>
+          <option value="Легенда 4">Легенда 4</option>
+          <option value="Легенда 5">Легенда 5</option>
+          <option value="Божество 1">Божество 1</option>
+          <option value="Божество 2">Божество 2</option>
+          <option value="Божество 3">Божество 3</option>
+          <option value="Божество 4">Божество 4</option>
+          <option value="Божество 5">Божество 5</option>
+          <option value="Титан">Титан</option>
+        </select>
         <input id="mmrInput" type="number" placeholder="MMR" required>
         <button type="submit" class="btn">Добавить</button>
       </form>
@@ -40,6 +73,7 @@
         <div class="sort-group">
           <button type="button" class="sort-btn" data-field="nickname">Ник</button>
           <button type="button" class="sort-btn" data-field="team">Команда</button>
+          <button type="button" class="sort-btn" data-field="rank">Ранг</button>
           <button type="button" class="sort-btn" data-field="mmr">MMR</button>
         </div>
       </div>
@@ -49,12 +83,13 @@
           <tr>
             <th>Ник</th>
             <th>Команда</th>
+            <th>Ранг</th>
             <th>MMR</th>
             <th>Действия</th>
           </tr>
         </thead>
         <tbody id="tableBody">
-          <tr><td colspan="4">Загрузка...</td></tr>
+          <tr><td colspan="5">Загрузка...</td></tr>
         </tbody>
       </table>
     </div>
