@@ -1,0 +1,187 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_TABLE } from "./supabase-config.js";
+import { subscribeAuth } from "./auth-core.js";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const RANKS = [
+  "Рекрут 1", "Рекрут 2", "Рекрут 3", "Рекрут 4", "Рекрут 5",
+  "Страж 1", "Страж 2", "Страж 3", "Страж 4", "Страж 5",
+  "Рыцарь 1", "Рыцарь 2", "Рыцарь 3", "Рыцарь 4", "Рыцарь 5",
+  "Властелин 1", "Властелин 2", "Властелин 3", "Властелин 4", "Властелин 5",
+  "Легенда 1", "Легенда 2", "Легенда 3", "Легенда 4", "Легенда 5",
+  "Божество 1", "Божество 2", "Божество 3", "Божество 4", "Божество 5",
+  "Титан"
+];
+
+const form = document.getElementById("addForm");
+const nicknameInput = document.getElementById("nicknameInput");
+const teamInput = document.getElementById("teamInput");
+const rankInput = document.getElementById("rankInput");
+const mmrInput = document.getElementById("mmrInput");
+const tableBody = document.getElementById("tableBody");
+const noticeEl = document.getElementById("notice");
+const sortButtons = document.querySelectorAll(".sort-btn");
+
+let rows = [];
+let sortField = null;
+let sortAsc = true;
+let isAdmin = false;
+
+function showNotice(text, type = "") {
+  noticeEl.textContent = text;
+  noticeEl.className = `notice show ${type}`.trim();
+}
+
+function hideNotice() {
+  noticeEl.className = "notice";
+  noticeEl.textContent = "";
+}
+
+function escapeHtml(val) {
+  return String(val ?? "").replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
+}
+
+function getRankWeight(rank) {
+  const idx = RANKS.indexOf(rank);
+  return idx === -1 ? -1 : idx;
+}
+
+function getSortedRows() {
+  if (!sortField) return [...rows];
+  return [...rows].sort((a, b) => {
+    let cmp = 0;
+    if (sortField === "mmr") {
+      cmp = Number(a.mmr) - Number(b.mmr);
+    } else if (sortField === "rank") {
+      cmp = getRankWeight(a.rank) - getRankWeight(b.rank);
+    } else {
+      cmp = String(a[sortField] ?? "").localeCompare(String(b[sortField] ?? ""), "ru", { sensitivity: "base" });
+    }
+    return sortAsc ? cmp : -cmp;
+  });
+}
+
+function updateSortButtons() {
+  const labelMap = { nickname: "Ник", team: "Команда", rank: "Ранг", mmr: "MMR" };
+  sortButtons.forEach((btn) => {
+    const field = btn.dataset.field;
+    if (field === sortField) {
+      btn.classList.add("active");
+      btn.textContent = `${labelMap[field]} ${sortAsc ? "↑" : "↓"}`;
+    } else {
+      btn.classList.remove("active");
+      btn.textContent = labelMap[field];
+    }
+  });
+}
+
+function renderTable() {
+  const list = getSortedRows();
+  if (!list.length) {
+    tableBody.innerHTML = `<tr><td colspan="5">Записей пока нет</td></tr>`;
+    return;
+  }
+
+  tableBody.innerHTML = list.map((item) => {
+    const deleteBtn = isAdmin
+      ? `<button type="button" class="btn btn-danger delete-btn" data-id="${escapeHtml(item.id)}">Удалить</button>`
+      : `<span style="color: var(--muted); font-size: 12px;">—</span>`;
+
+    return `
+      <tr>
+        <td>${escapeHtml(item.nickname)}</td>
+        <td>${escapeHtml(item.team)}</td>
+        <td>${escapeHtml(item.rank || "Рекрут 1")}</td>
+        <td>${escapeHtml(item.mmr)}</td>
+        <td>${deleteBtn}</td>
+      </tr>
+    `;
+  }).join("");
+
+  tableBody.querySelectorAll(".delete-btn").forEach((btn) => {
+    btn.addEventListener("click", () => handleDelete(btn.dataset.id));
+  });
+}
+
+async function loadPlayers() {
+  const { data, error } = await supabase.from(SUPABASE_TABLE).select("*");
+  if (error) {
+    showNotice(`Ошибка загрузки из Supabase: ${error.message}`, "error");
+    return;
+  }
+  rows = data || [];
+  renderTable();
+}
+
+async function handleDelete(id) {
+  if (!window.Auth?.isAdmin()) {
+    showNotice("Ошибка: удаление доступно только пользователю с ролью admin.", "error");
+    return;
+  }
+  const { error } = await supabase.from(SUPABASE_TABLE).delete().eq("id", id);
+  if (error) {
+    showNotice(`Ошибка удаления: ${error.message}`, "error");
+  }
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  hideNotice();
+
+  const payload = {
+    nickname: nicknameInput.value.trim(),
+    team: teamInput.value.trim(),
+    rank: rankInput.value,
+    mmr: Number(mmrInput.value)
+  };
+
+  if (!payload.nickname || !payload.team || !payload.rank || Number.isNaN(payload.mmr)) {
+    showNotice("Заполни все поля корректно.", "error");
+    return;
+  }
+
+  const { error } = await supabase.from(SUPABASE_TABLE).insert([payload]);
+  if (error) {
+    showNotice(`Ошибка добавления: ${error.message}`, "error");
+    return;
+  }
+
+  form.reset();
+  showNotice("Запись отправлена (обновится в реальном времени).", "success");
+});
+
+sortButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const field = btn.dataset.field;
+    if (sortField === field) {
+      sortAsc = !sortAsc;
+    } else {
+      sortField = field;
+      sortAsc = true;
+    }
+    updateSortButtons();
+    renderTable();
+  });
+});
+
+subscribeAuth(({ role }) => {
+  isAdmin = role === "admin";
+  renderTable();
+});
+
+updateSortButtons();
+loadPlayers();
+
+supabase
+  .channel("players-realtime-channel")
+  .on("postgres_changes", { event: "*", schema: "public", table: SUPABASE_TABLE }, () => {
+    loadPlayers();
+  })
+  .subscribe();
