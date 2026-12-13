@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#14100F"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DOTA 2 MMR TRACKER"
+            android:textColor="#DF6F65"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="18dp"
+            android:text="Профиль и расчёт ранга"
+            android:textColor="#F6EFEE"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <!-- Карточка текущего статуса -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1D1615"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:id="@+id/tvPlayerName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Игрок: Pavel"
+                android:textColor="#B8A5A3"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvMmr"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="2500 MMR"
+                android:textColor="#F6EFEE"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvRank"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Ранг: Герой 2"
+                android:textColor="#DF6F65"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvStats"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Побед: 0 · Поражений: 0 · Винрейт: 0%"
+                android:textColor="#B8A5A3"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Кнопки матча -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnWin"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="#58A676"
+                android:text="+25 Победа"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnLoss"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="#CF5C52"
+                android:text="-25 Поражение"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <!-- Блок ввода данных -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="#1D1615"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="Настройки игрока"
+                android:textColor="#F6EFEE"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etNickname"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#261D1C"
+                android:hint="Введи ник игрока"
+                android:inputType="textPersonName"
+                android:padding="12dp"
+                android:textColor="#F6EFEE"
+                android:textColorHint="#8E7B79" />
+
+            <EditText
+                android:id="@+id/etMmr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="#261D1C"
+                android:hint="Введи текущий MMR (например, 3500)"
+                android:inputType="number"
+                android:padding="12dp"
+                android:textColor="#F6EFEE"
+                android:textColorHint="#8E7B79" />
+
+            <Button
+                android:id="@+id/btnApply"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#CF5C52"
+                android:text="Сохранить профиль"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnReset"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#302423"
+                android:text="Сбросить победы и поражения"
+                android:textColor="#F6EFEE" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
