@@ -19,7 +19,6 @@
             <span id="hubSessionStatus">Роль: Гость</span>
           </div>
 
-          
           <div class="hub-header">
             <div class="hub-badge-avatar" aria-label="Dota 2">
               <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -29,7 +28,7 @@
               </svg>
             </div>
             <h1 class="hub-title">Dota 2 Roster &amp; MMR</h1>
-            <div class="hub-role-sub">Web-приложение · Supabase · Firebase · RBAC</div>
+            <div class="hub-role-sub">Web-приложение · Supabase · Firebase · Flutter · RBAC</div>
             <p class="hub-desc">
               Командный терминал учёта игроков: ники, составы, 31 ранг от Рекрута 1 до Титана и MMR с контролем прав <code>admin</code> / <code>viewer</code>.
             </p>
@@ -72,7 +71,16 @@
               <span class="hub-item-tag">RTDB</span>
             </button>
 
-        <div class="hub-section-label">Приложение Flutter</div>
+            <button type="button" class="hub-item" data-panel="firebase-rt">
+              <span class="hub-item-left">
+                <span>📡</span>
+                <span>Живой эфир · Firebase RT</span>
+              </span>
+              <span class="hub-item-tag">Live</span>
+            </button>
+          </div>
+
+          <div class="hub-section-label">Приложение Flutter</div>
 
           <div class="hub-links">
             <a href="./flutter/" class="hub-item hub-item-flutter">
@@ -82,16 +90,6 @@
               </span>
               <span class="hub-item-tag">Открыть →</span>
             </a>
-          </div>
-
-            
-            <button type="button" class="hub-item" data-panel="firebase-rt">
-              <span class="hub-item-left">
-                <span>📡</span>
-                <span>Живой эфир · Firebase RT</span>
-              </span>
-              <span class="hub-item-tag">Live</span>
-            </button>
           </div>
 
           <a href="https://github.com/PavelShanigin/pavelshanygin" target="_blank" rel="noopener noreferrer" class="hub-cta">
@@ -122,8 +120,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     import { ref, get, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
     import { GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_TABLE } from "./js/supabase-config.js";
@@ -141,7 +139,9 @@
       "Титан"
     ];
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
     const playersRef = ref(db, FIREBASE_NODE);
 
     const hubStage = document.querySelector(".hub-stage");
@@ -226,7 +226,7 @@
         rtUnsubscribe();
         rtUnsubscribe = null;
       }
-      if (activeKey === "supabase-rt") {
+      if (activeKey === "supabase-rt" && supabase) {
         supabase.removeAllChannels();
       }
     }
@@ -309,12 +309,14 @@
     }
 
     async function refreshStats() {
-      try {
-        const { data } = await supabase.from(SUPABASE_TABLE).select("id");
-        if (Array.isArray(data) && supaStat) {
-          supaStat.textContent = String(data.length);
-        }
-      } catch (_) {}
+      if (supabase) {
+        try {
+          const { data } = await supabase.from(SUPABASE_TABLE).select("id");
+          if (Array.isArray(data) && supaStat) {
+            supaStat.textContent = String(data.length);
+          }
+        } catch (_) {}
+      }
 
       try {
         const snap = await get(playersRef);
@@ -327,6 +329,11 @@
     }
 
     async function loadSupabaseRows() {
+      if (!supabase) {
+        setNotice("Не удалось загрузить библиотеку Supabase. Проверь сеть и обнови страницу.", "error");
+        renderRowsTable();
+        return;
+      }
       const { data, error } = await supabase.from(SUPABASE_TABLE).select("*");
       if (error) {
         setNotice(`Ошибка Supabase: ${error.message}`, "error");
@@ -358,6 +365,7 @@
       setNotice("");
       try {
         if (activeKey === "supabase" || activeKey === "supabase-rt") {
+          if (!supabase) throw new Error("Клиент Supabase не загружен.");
           const { error } = await supabase.from(SUPABASE_TABLE).delete().eq("id", id);
           if (error) throw error;
           if (activeKey === "supabase") await loadSupabaseRows();
@@ -567,6 +575,7 @@
 
         try {
           if (info.source === "supabase") {
+            if (!supabase) throw new Error("Клиент Supabase не загружен.");
             const { error } = await supabase.from(SUPABASE_TABLE).insert([payload]);
             if (error) throw error;
             e.target.reset();
@@ -589,7 +598,7 @@
       if (info.source === "supabase") {
         loadSupabaseRows();
         document.getElementById("panelReloadBtn")?.addEventListener("click", loadSupabaseRows);
-        if (info.isRealtime) {
+        if (info.isRealtime && supabase) {
           supabase
             .channel("hub-supabase-rt")
             .on("postgres_changes", { event: "*", schema: "public", table: SUPABASE_TABLE }, () => {
