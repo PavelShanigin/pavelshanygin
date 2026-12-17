@@ -259,11 +259,7 @@ Output.value = token;
           showNotice("Не удалось получить токен. Проверь правильность VAPID-ключа.", "error");
           return;
         }
-
-        token
-
-
-tokenOutput.value = token;
+        tokenOutput.value = token;
         copyTokenBtn.disabled = false;
         showNotice("Готово! Скопируй токен и отправь тестовый пуш в Firebase Console.", "success");
       } catch (err) {
