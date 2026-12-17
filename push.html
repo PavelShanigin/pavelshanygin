@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dota 2 · Firebase Push (FCM)</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    .push-card {
+      max-width: 620px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52);
+    }
+    .push-field { margin-top: 12px; }
+    .push-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+    }
+    .push-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .push-log {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .push-msg {
+      background: var(--surface-2);
+      border: 1px solid rgba(207, 92, 82, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .push-msg-title {
+      font-weight: 700;
+      color: var(--accent-hover);
+      font-size: 14px;
+    }
+    .push-msg-body {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .push-msg-time {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="push-card">
+      <div class="drawer-top">
+        <div>
+          <div class="drawer-badge">Firebase Cloud Messaging</div>
+          <h1 class="drawer-title">Push-уведомления (FCM)</h1>
+          <p class="drawer-sub">Получи токен устройства и отправь тестовый пуш из консоли Firebase.</p>
+        </div>
+        <a href="./" class="btn btn-secondary">← На главную</a>
+      </div>
+
+      <div id="statusNotice" class="notice"></div>
+
+      <div class="push-field">
+        <label class="push-label" for="vapidInput">
+          VAPID-ключ (Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair):
+        </label>
+        <input id="vapidInput" type="text" placeholder="Вставь сюда длинный Key pair (начинается обычно с B...)">
+      </div>
+
+      <div class="push-actions">
+        <button type="button" id="enablePushBtn" class="btn">🔔 Включить Push и получить токен</button>
+        <button type="button" id="copyTokenBtn" class="btn btn-secondary" disabled>Скопировать токен</button>
+        <button type="button" id="localTestBtn" class="btn btn-secondary">Тест браузера</button>
+      </div>
+
+      <div class="push-field">
+        <label class="push-label" for="tokenOutput">FCM-токен (вставь его в Firebase → Send test message):</label>
+        <textarea id="tokenOutput" readonly placeholder="Нажми «Включить Push и получить токен»..."></textarea>
+      </div>
+
+      <div class="hub-section-label">Входящие уведомления</div>
+      <div id="pushLog" class="push-log">
+        <div class="drawer-sub">Пока пушей нет. Отправь тестовое сообщение из Firebase Console.</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYb_5kWjfhznkRg9-x3Aat3mjBnh01QGo",
+      authDomain: "dota-esports-135fd.firebaseapp.com",
+      databaseURL: "https://dota-esports-135fd-default-rtdb.firebaseio.com",
+      projectId: "dota-esports-135fd",
+      storageBucket: "dota-esports-135fd.firebasestorage.app",
+      messagingSenderId: "1063609644101",
+      appId: "1
+
+
+Output.value = token;
+        copyTokenBtn.disabled = false;
+        showNotice("Готово! Скопируй токен и отправь тестовый пуш в Firebase Console.", "success");
+      } catch (err) {
+        showNotice(`Ошибка FCM: ${err.message}`, "error");
+      }
+    });
+
+    copyTokenBtn.addEventListener("click", async () => {
+      if (!tokenOutput.value) return;
+      await navigator.clipboard.writeText(tokenOutput.value);
+      showNotice("Токен скопирован в буфер обмена!", "success");
+    });
+
+    localTestBtn.addEventListener("click", async () => {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        showNotice("Уведомления запрещены в браузере.", "error");
+        return;
+      }
+      new Notification("Проверка браузера", { body: "Системные уведомления на этом ПК работают!" });
+      appendLog("Локальный тест", "Уведомления в браузере разрешены.");
+    });
+  </script>
+</body>
+</html>:1063609644101
+
+
+:web:b91c1496a0a78bc08edf2c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+
+    const statusNotice = document.getElementById("statusNotice");
+    const vapidInput = document.getElementById("vapidInput");
+    const tokenOutput = document.getElementById("tokenOutput");
+    const enablePushBtn = document.getElementById("enablePushBtn");
+    const copyTokenBtn = document.getElementById("copyTokenBtn");
+    const localTestBtn = document.getElementById("localTestBtn");
+    const pushLog = document.getElementById("pushLog");
+
+    let swReg = null;
+    let messaging = null;
+    let listenerAttached = false;
+
+    const savedVapid = localStorage.getItem("dota2_fcm_vapid") || "";
+    if (savedVapid) vapidInput.value = savedVapid;
+
+    function showNotice(text, type = "") {
+      statusNotice.textContent = text;
+      statusNotice.className = `notice show ${type}`.trim();
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "'"
+      }[m]));
+    }
+
+    function appendLog(title, body) {
+      if (pushLog.querySelector(".drawer-sub")) pushLog.innerHTML = "";
+      const time = new Date().toLocaleTimeString("ru-RU");
+      const card = document.createElement("div");
+      card.className = "push-msg";
+      card.innerHTML = `
+        <div class="push-msg-title">${escapeHtml(title)}</div>
+        <div class="push-msg-body">${escapeHtml(body)}</div>
+        <div class="push-msg-time">Получено в ${time}</div>
+      `;
+      pushLog.prepend(card);
+    }
+
+    async function waitForActiveWorker(reg) {
+      if (reg.active) return reg;
+      const worker = reg.installing || reg.waiting;
+      if (!worker) return reg;
+      await new Promise((resolve) => {
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "activated") resolve();
+        });
+      });
+      return reg;
+    }
+
+    enablePushBtn.addEventListener("click", async () => {
+      try {
+        const supported = await isSupported();
+        if (!supported) {
+          showNotice("Этот браузер или режим Инкогнито не поддерживает Firebase Push. Открой сайт в обычной вкладке Chrome/Edge.", "error");
+          return;
+        }
+
+        const vapidKey = vapidInput.value.trim();
+        if (!vapidKey) {
+          showNotice("Сначала вставь VAPID-ключ из Firebase Console (Cloud Messaging → Web Push certificates).", "error");
+          return;
+        }
+        localStorage.setItem("dota2_fcm_vapid", vapidKey);
+
+        showNotice("Запрашиваем разрешение на уведомления...");
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          showNotice("Разрешение не выдано. Нажми на замочек слева от адреса сайта и разреши «Уведомления».", "error");
+          return;
+        }
+
+        showNotice("Регистрируем Service Worker и получаем FCM-токен...");
+        swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: "./" });
+        await waitForActiveWorker(swReg);
+
+        messaging = getMessaging(app);
+
+        if (!listenerAttached) {
+          onMessage(messaging, (payload) => {
+            const title = payload.notification?.title || payload.data?.title || "Dota 2 Roster";
+            const body = payload.notification?.body || payload.data?.body || "Пришёл Push от Firebase!";
+            appendLog(title, body);
+            showNotice(`Получен Push: ${title}`, "success");
+            if (swReg && Notification.permission === "granted") {
+              swReg.showNotification(title, { body });
+            } else if (Notification.permission === "granted") {
+              new Notification(title, { body });
+            }
+          });
+          listenerAttached = true;
+        }
+
+        const token = await getToken(messaging, {
+          vapidKey,
+          serviceWorkerRegistration: swReg
+        });
+
+        if (!token) {
+          showNotice("Не удалось получить токен. Проверь правильность VAPID-ключа.", "error");
+          return;
+        }
+
+        token
+
+
+tokenOutput.value = token;
+        copyTokenBtn.disabled = false;
+        showNotice("Готово! Скопируй токен и отправь тестовый пуш в Firebase Console.", "success");
+      } catch (err) {
+        showNotice(`Ошибка FCM: ${err.message}`, "error");
+      }
+    });
+
+    copyTokenBtn.addEventListener("click", async () => {
+      if (!tokenOutput.value) return;
+      await navigator.clipboard.writeText(tokenOutput.value);
+      showNotice("Токен скопирован в буфер обмена!", "success");
+    });
+
+    localTestBtn.addEventListener("click", async () => {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        showNotice("Уведомления запрещены в браузере.", "error");
+        return;
+      }
+      new Notification("Проверка браузера", { body: "Системные уведомления на этом ПК работают!" });
+      appendLog("Локальный тест", "Уведомления в браузере разрешены.");
+    });
+  </script>
+</body>
+</html>
