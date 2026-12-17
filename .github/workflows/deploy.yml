@@ -29,7 +29,7 @@ jobs:
       - name: Prepare combined site
         run: |
           mkdir -p dist/flutter
-          cp -r *.html css js dist/
+          cp -r *.html firebase-messaging-sw.js css js dist/
           cp -r build/web/* dist/flutter/
 
       - name: Deploy to GitHub Pages
